@@ -19,7 +19,7 @@
 
   <!-- Header / Logo -->
   <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-lg">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
       <div class="flex items-center gap-3">
         <div class="bg-indigo-600 p-3 rounded-xl shadow-md text-white">
           <i class="fa-solid fa-clock-rotate-left text-2xl"></i>
@@ -31,12 +31,17 @@
           <p class="text-xs text-slate-400">Controle financeiro e apuração de horas trabalhadas</p>
         </div>
       </div>
-      <div class="flex gap-2">
-        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-file-csv"></i> Exportar CSV
+      <div class="flex flex-wrap justify-center gap-2">
+        <button onclick="exportBackup()" title="Salvar cópia de segurança dos seus dados" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition border border-slate-600">
+          <i class="fa-solid fa-download text-sky-400"></i> Fazer Backup
         </button>
-        <button onclick="openReportModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
-          <i class="fa-solid fa-print"></i> Gerar Relatório / PDF
+        <button onclick="document.getElementById('backupInput').click()" title="Restaurar dados de um arquivo de backup" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition border border-slate-600">
+          <i class="fa-solid fa-upload text-amber-400"></i> Restaurar
+        </button>
+        <input type="file" id="backupInput" accept=".json" class="hidden" onchange="importBackup(event)">
+        
+        <button onclick="openReportModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-print"></i> Relatório / PDF
         </button>
       </div>
     </div>
@@ -277,13 +282,17 @@
 
     // Inicialização
     document.addEventListener('DOMContentLoaded', () => {
+      applySettingsToUI();
+      document.getElementById('entryDate').valueAsDate = new Date();
+      render();
+    });
+
+    function applySettingsToUI() {
       document.getElementById('workerName').value = settings.workerName || '';
       document.getElementById('reportTitle').value = settings.reportTitle || 'Relatório de Horas Trabalhadas';
       document.getElementById('hourlyRate').value = settings.hourlyRate || '';
       document.getElementById('bonusAmount').value = settings.bonusAmount || '';
-      document.getElementById('entryDate').valueAsDate = new Date();
-      render();
-    });
+    }
 
     function saveSettings() {
       settings.workerName = document.getElementById('workerName').value;
@@ -305,11 +314,9 @@
         return;
       }
 
-      // Cálculo de minutos trabalhados
       const start = new Date(`${date}T${startTime}`);
       let end = new Date(`${date}T${endTime}`);
 
-      // Turno Noturno que vira o dia
       if (end <= start) {
         end.setDate(end.getDate() + 1);
       }
@@ -330,7 +337,6 @@
       localStorage.setItem('vh_entries', JSON.stringify(entries));
       render();
 
-      // Reset parcial
       document.getElementById('startTime').value = '';
       document.getElementById('endTime').value = '';
       document.getElementById('breakMinutes').value = '0';
@@ -344,11 +350,63 @@
     }
 
     function clearAllEntries() {
-      if (confirm('Tem certeza que deseja apagar todos os registros?')) {
+      if (confirm('Tem certeza que deseja apagar todos os registros? Recomendamos fazer um Backup antes!')) {
         entries = [];
         localStorage.removeItem('vh_entries');
         render();
       }
+    }
+
+    // Funções de Backup e Restauração (JSON)
+    function exportBackup() {
+      saveSettings();
+      const backupData = {
+        app: 'Valor da Hora',
+        version: '1.2',
+        exportedAt: new Date().toISOString(),
+        settings: settings,
+        entries: entries
+      };
+      const dataStr = JSON.stringify(backupData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `backup_valor_da_hora_${dateStamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.entries) && imported.settings) {
+            if (confirm('Isso substituirá os dados atuais pelos dados do backup. Deseja continuar?')) {
+              entries = imported.entries;
+              settings = imported.settings;
+              localStorage.setItem('vh_entries', JSON.stringify(entries));
+              localStorage.setItem('vh_settings', JSON.stringify(settings));
+              applySettingsToUI();
+              render();
+              alert('Backup restaurado com sucesso!');
+            }
+          } else {
+            alert('Arquivo inválido. Selecione um arquivo de backup (.json) gerado pelo Valor da Hora.');
+          }
+        } catch (err) {
+          alert('Erro ao ler o arquivo de backup. Verifique se o arquivo não está corrompido.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     function render() {
@@ -465,7 +523,6 @@
       document.body.removeChild(link);
     }
 
-    // Auxiliares
     function formatMinutes(mins) {
       const h = Math.floor(mins / 60);
       const m = mins % 60;
