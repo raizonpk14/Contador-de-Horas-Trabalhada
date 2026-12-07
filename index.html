@@ -47,6 +47,33 @@
     </div>
   </header>
 
+  <!-- Barra de Seleção de Cliente / Projeto -->
+  <div class="bg-slate-800/70 border-b border-slate-700/80 py-3 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 flex-grow">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-briefcase"></i> Cliente / Projeto:
+        </span>
+        <select id="clientSelect" onchange="switchClient()" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500 min-w-[200px]">
+          <!-- Preenchido via JS -->
+        </select>
+        <button onclick="addNewClient()" title="Criar novo cliente ou projeto" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-plus"></i> Novo Cliente
+        </button>
+        <button onclick="renameCurrentClient()" title="Renomear cliente atual" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+        <button onclick="deleteCurrentClient()" title="Excluir cliente atual" class="bg-slate-700 hover:bg-red-600/80 text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+      <div class="text-xs text-slate-400 flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-info text-indigo-400"></i>
+        <span>Valores e turnos são salvos separadamente por cliente</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content -->
   <main class="flex-grow max-w-6xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
     
@@ -56,27 +83,27 @@
       <!-- Dados do Relatório & Valor Hora -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
         <h2 class="text-lg font-semibold text-slate-200 border-b border-slate-700 pb-2 flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-indigo-400"></i> Configurações Base
+          <i class="fa-solid fa-sliders text-indigo-400"></i> Configurações do Cliente
         </h2>
         
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Nome do Trabalhador / Profissional</label>
-          <input type="text" id="workerName" oninput="saveSettings()" placeholder="Ex: João Silva" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <label class="block text-xs text-slate-400 mb-1">Seu Nome (Profissional / Prestador)</label>
+          <input type="text" id="workerName" oninput="saveCurrentClientData()" placeholder="Ex: João Silva" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Título / Nome do Relatório</label>
-          <input type="text" id="reportTitle" oninput="saveSettings()" placeholder="Ex: Relatório de Horas - Maio/2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <input type="text" id="reportTitle" oninput="saveCurrentClientData()" placeholder="Ex: Relatório de Horas - Maio/2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Valor da Hora (R$)</label>
-            <input type="number" step="0.01" id="hourlyRate" oninput="saveSettings(); render();" placeholder="25.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <input type="number" step="0.01" id="hourlyRate" oninput="saveCurrentClientData(); render();" placeholder="25.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Bonificação (R$)</label>
-            <input type="number" step="0.01" id="bonusAmount" oninput="saveSettings(); render();" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <input type="number" step="0.01" id="bonusAmount" oninput="saveCurrentClientData(); render();" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
           </div>
         </div>
       </div>
@@ -110,7 +137,7 @@
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Descrição / Tarefa (Opcional)</label>
-          <input type="text" id="entryDesc" placeholder="Ex: Suporte técnico, Projeto X..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <input type="text" id="entryDesc" placeholder="Ex: Manutenção elétrica, Obra Centro..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
         </div>
 
         <button onclick="addEntry()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition flex items-center justify-center gap-2">
@@ -125,7 +152,7 @@
       <!-- Cards Resumo -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Horas Totais</p>
+          <p class="text-xs text-slate-400">Horas Totais (Cliente Atual)</p>
           <p id="cardTotalHours" class="text-2xl font-bold text-indigo-400 mt-1">0h 00m</p>
         </div>
 
@@ -142,12 +169,12 @@
 
       <!-- Tabela -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3">
           <h2 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
-            <i class="fa-solid fa-list-check text-indigo-400"></i> Registros de Trabalho
+            <i class="fa-solid fa-list-check text-indigo-400"></i> Registros • <span id="tableClientBadge" class="text-indigo-400">Cliente Padrão</span>
           </h2>
-          <button onclick="clearAllEntries()" class="text-xs text-red-400 hover:text-red-300 transition flex items-center gap-1">
-            <i class="fa-solid fa-trash-can"></i> Limpar Tudo
+          <button onclick="clearCurrentClientEntries()" class="text-xs text-red-400 hover:text-red-300 transition flex items-center gap-1">
+            <i class="fa-solid fa-trash-can"></i> Limpar Turnos deste Cliente
           </button>
         </div>
 
@@ -201,7 +228,8 @@
         <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4 mb-6">
           <div>
             <h1 id="modalReportTitle" class="text-2xl font-bold text-slate-900">Relatório de Horas</h1>
-            <p id="modalWorkerName" class="text-slate-600 font-medium">Trabalhador: N/A</p>
+            <p id="modalClientName" class="text-indigo-700 font-bold text-sm mt-0.5">Cliente / Projeto: N/A</p>
+            <p id="modalWorkerName" class="text-slate-600 font-medium text-sm">Profissional: N/A</p>
           </div>
           <div class="text-right">
             <h2 class="text-lg font-bold text-indigo-700">Valor da Hora</h2>
@@ -259,7 +287,7 @@
           </div>
           <div>
             <div class="border-b border-slate-400 w-48 mx-auto mb-2"></div>
-            <p>Assinatura do Contratante</p>
+            <p id="modalSignatureClient">Assinatura do Contratante</p>
           </div>
         </div>
 
@@ -272,37 +300,151 @@
   </div>
 
   <script>
-    let entries = JSON.parse(localStorage.getItem('vh_entries')) || [];
-    let settings = JSON.parse(localStorage.getItem('vh_settings')) || {
-      workerName: '',
-      reportTitle: 'Relatório de Horas Trabalhadas',
-      hourlyRate: 0,
-      bonusAmount: 0
-    };
+    // Estrutura Multi-Clientes
+    let appState = JSON.parse(localStorage.getItem('vh_multiclient_state')) || null;
+
+    // Migração automática caso existam dados da versão anterior (cliente único)
+    if (!appState) {
+      const legacyEntries = JSON.parse(localStorage.getItem('vh_entries')) || [];
+      const legacySettings = JSON.parse(localStorage.getItem('vh_settings')) || {
+        workerName: '',
+        reportTitle: 'Relatório de Horas Trabalhadas',
+        hourlyRate: 0,
+        bonusAmount: 0
+      };
+
+      const defaultId = 'client_' + Date.now();
+      appState = {
+        activeClientId: defaultId,
+        clients: [
+          {
+            id: defaultId,
+            name: 'Cliente Padrão',
+            workerName: legacySettings.workerName || '',
+            reportTitle: legacySettings.reportTitle || 'Relatório de Horas Trabalhadas',
+            hourlyRate: legacySettings.hourlyRate || 0,
+            bonusAmount: legacySettings.bonusAmount || 0,
+            entries: legacyEntries
+          }
+        ]
+      };
+      persistState();
+    }
+
+    function persistState() {
+      localStorage.setItem('vh_multiclient_state', JSON.stringify(appState));
+    }
+
+    function getActiveClient() {
+      let client = appState.clients.find(c => c.id === appState.activeClientId);
+      if (!client && appState.clients.length > 0) {
+        client = appState.clients[0];
+        appState.activeClientId = client.id;
+      }
+      return client;
+    }
 
     // Inicialização
     document.addEventListener('DOMContentLoaded', () => {
-      applySettingsToUI();
       document.getElementById('entryDate').valueAsDate = new Date();
+      renderClientSelector();
+      loadActiveClientToUI();
       render();
     });
 
-    function applySettingsToUI() {
-      document.getElementById('workerName').value = settings.workerName || '';
-      document.getElementById('reportTitle').value = settings.reportTitle || 'Relatório de Horas Trabalhadas';
-      document.getElementById('hourlyRate').value = settings.hourlyRate || '';
-      document.getElementById('bonusAmount').value = settings.bonusAmount || '';
+    function renderClientSelector() {
+      const select = document.getElementById('clientSelect');
+      select.innerHTML = '';
+      appState.clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        if (c.id === appState.activeClientId) opt.selected = true;
+        select.appendChild(opt);
+      });
     }
 
-    function saveSettings() {
-      settings.workerName = document.getElementById('workerName').value;
-      settings.reportTitle = document.getElementById('reportTitle').value || 'Relatório de Horas Trabalhadas';
-      settings.hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
-      settings.bonusAmount = parseFloat(document.getElementById('bonusAmount').value) || 0;
-      localStorage.setItem('vh_settings', JSON.stringify(settings));
+    function loadActiveClientToUI() {
+      const client = getActiveClient();
+      if (!client) return;
+      document.getElementById('workerName').value = client.workerName || '';
+      document.getElementById('reportTitle').value = client.reportTitle || 'Relatório de Horas Trabalhadas';
+      document.getElementById('hourlyRate').value = client.hourlyRate || '';
+      document.getElementById('bonusAmount').value = client.bonusAmount || '';
+      document.getElementById('tableClientBadge').innerText = client.name;
+    }
+
+    function saveCurrentClientData() {
+      const client = getActiveClient();
+      if (!client) return;
+      client.workerName = document.getElementById('workerName').value;
+      client.reportTitle = document.getElementById('reportTitle').value || 'Relatório de Horas Trabalhadas';
+      client.hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+      client.bonusAmount = parseFloat(document.getElementById('bonusAmount').value) || 0;
+      persistState();
+    }
+
+    function switchClient() {
+      const selectedId = document.getElementById('clientSelect').value;
+      appState.activeClientId = selectedId;
+      persistState();
+      loadActiveClientToUI();
+      render();
+    }
+
+    function addNewClient() {
+      const name = prompt('Digite o nome do novo Cliente ou Projeto (ex: Empresa Alfa, Obra Centro):');
+      if (!name || !name.trim()) return;
+
+      const currentClient = getActiveClient();
+      const newId = 'client_' + Date.now();
+      appState.clients.push({
+        id: newId,
+        name: name.trim(),
+        workerName: currentClient ? currentClient.workerName : '',
+        reportTitle: `Relatório de Horas - ${name.trim()}`,
+        hourlyRate: 0,
+        bonusAmount: 0,
+        entries: []
+      });
+      appState.activeClientId = newId;
+      persistState();
+      renderClientSelector();
+      loadActiveClientToUI();
+      render();
+    }
+
+    function renameCurrentClient() {
+      const client = getActiveClient();
+      if (!client) return;
+      const newName = prompt('Novo nome para este Cliente / Projeto:', client.name);
+      if (!newName || !newName.trim()) return;
+      client.name = newName.trim();
+      persistState();
+      renderClientSelector();
+      loadActiveClientToUI();
+    }
+
+    function deleteCurrentClient() {
+      if (appState.clients.length <= 1) {
+        alert('Você precisa manter pelo menos um cliente ativo.');
+        return;
+      }
+      const client = getActiveClient();
+      if (confirm(`Deseja excluir o cliente "${client.name}" e todos os registros dele?`)) {
+        appState.clients = appState.clients.filter(c => c.id !== client.id);
+        appState.activeClientId = appState.clients[0].id;
+        persistState();
+        renderClientSelector();
+        loadActiveClientToUI();
+        render();
+      }
     }
 
     function addEntry() {
+      const client = getActiveClient();
+      if (!client) return;
+
       const date = document.getElementById('entryDate').value;
       const startTime = document.getElementById('startTime').value;
       const endTime = document.getElementById('endTime').value;
@@ -324,7 +466,7 @@
       const diffMs = end - start;
       const totalMinutes = Math.max(0, Math.floor(diffMs / 60000) - breakMinutes);
 
-      entries.push({
+      client.entries.push({
         id: Date.now(),
         date,
         startTime,
@@ -334,7 +476,7 @@
         desc
       });
 
-      localStorage.setItem('vh_entries', JSON.stringify(entries));
+      persistState();
       render();
 
       document.getElementById('startTime').value = '';
@@ -344,28 +486,31 @@
     }
 
     function deleteEntry(id) {
-      entries = entries.filter(e => e.id !== id);
-      localStorage.setItem('vh_entries', JSON.stringify(entries));
+      const client = getActiveClient();
+      if (!client) return;
+      client.entries = client.entries.filter(e => e.id !== id);
+      persistState();
       render();
     }
 
-    function clearAllEntries() {
-      if (confirm('Tem certeza que deseja apagar todos os registros? Recomendamos fazer um Backup antes!')) {
-        entries = [];
-        localStorage.removeItem('vh_entries');
+    function clearCurrentClientEntries() {
+      const client = getActiveClient();
+      if (!client) return;
+      if (confirm(`Apagar todos os turnos registrados para "${client.name}"?`)) {
+        client.entries = [];
+        persistState();
         render();
       }
     }
 
-    // Funções de Backup e Restauração (JSON)
+    // Funções de Backup e Restauração (JSON completo com todos os clientes)
     function exportBackup() {
-      saveSettings();
+      saveCurrentClientData();
       const backupData = {
         app: 'Valor da Hora',
-        version: '1.2',
+        version: '2.0-multiclient',
         exportedAt: new Date().toISOString(),
-        settings: settings,
-        entries: entries
+        state: appState
       };
       const dataStr = JSON.stringify(backupData, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
@@ -388,21 +533,39 @@
       reader.onload = function(e) {
         try {
           const imported = JSON.parse(e.target.result);
-          if (imported && Array.isArray(imported.entries) && imported.settings) {
-            if (confirm('Isso substituirá os dados atuais pelos dados do backup. Deseja continuar?')) {
-              entries = imported.entries;
-              settings = imported.settings;
-              localStorage.setItem('vh_entries', JSON.stringify(entries));
-              localStorage.setItem('vh_settings', JSON.stringify(settings));
-              applySettingsToUI();
+          if (imported && imported.state && Array.isArray(imported.state.clients)) {
+            if (confirm('Isso substituirá todos os clientes e registros atuais pelos dados do backup. Deseja continuar?')) {
+              appState = imported.state;
+              persistState();
+              renderClientSelector();
+              loadActiveClientToUI();
               render();
               alert('Backup restaurado com sucesso!');
+            }
+          } else if (imported && Array.isArray(imported.entries) && imported.settings) {
+            if (confirm('Backup da versão anterior detectado. Deseja importar como um novo cliente?')) {
+              const newId = 'client_' + Date.now();
+              appState.clients.push({
+                id: newId,
+                name: 'Backup Importado',
+                workerName: imported.settings.workerName || '',
+                reportTitle: imported.settings.reportTitle || 'Relatório Importado',
+                hourlyRate: imported.settings.hourlyRate || 0,
+                bonusAmount: imported.settings.bonusAmount || 0,
+                entries: imported.entries
+              });
+              appState.activeClientId = newId;
+              persistState();
+              renderClientSelector();
+              loadActiveClientToUI();
+              render();
+              alert('Backup importado com sucesso!');
             }
           } else {
             alert('Arquivo inválido. Selecione um arquivo de backup (.json) gerado pelo Valor da Hora.');
           }
         } catch (err) {
-          alert('Erro ao ler o arquivo de backup. Verifique se o arquivo não está corrompido.');
+          alert('Erro ao ler o arquivo de backup.');
         }
         event.target.value = '';
       };
@@ -410,6 +573,9 @@
     }
 
     function render() {
+      const client = getActiveClient();
+      if (!client) return;
+
       const tbody = document.getElementById('entriesTableBody');
       tbody.innerHTML = '';
 
@@ -417,27 +583,40 @@
       const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
       const bonus = parseFloat(document.getElementById('bonusAmount').value) || 0;
 
-      entries.forEach(entry => {
-        grandTotalMinutes += entry.totalMinutes;
-        const hours = (entry.totalMinutes / 60);
-        const entryValue = hours * rate;
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-750 transition';
-        tr.innerHTML = `
-          <td class="p-3 font-medium">${formatDate(entry.date)}</td>
-          <td class="p-3">${entry.startTime} - ${entry.endTime}</td>
-          <td class="p-3">${entry.breakMinutes} min</td>
-          <td class="p-3 font-semibold text-indigo-400">${formatMinutes(entry.totalMinutes)}</td>
-          <td class="p-3 text-emerald-400 font-semibold">${formatMoney(entryValue)}</td>
-          <td class="p-3 text-right">
-            <button onclick="deleteEntry(${entry.id})" class="text-red-400 hover:text-red-300 transition">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </td>
+      if (client.entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-6 text-center text-slate-500 text-xs">
+              Nenhum turno lançado para <strong>${client.name}</strong> ainda.
+            </td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      } else {
+        client.entries.forEach(entry => {
+          grandTotalMinutes += entry.totalMinutes;
+          const hours = (entry.totalMinutes / 60);
+          const entryValue = hours * rate;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-750 transition';
+          tr.innerHTML = `
+            <td class="p-3 font-medium">
+              <div>${formatDate(entry.date)}</div>
+              ${entry.desc ? `<div class="text-[11px] text-slate-400">${entry.desc}</div>` : ''}
+            </td>
+            <td class="p-3">${entry.startTime} - ${entry.endTime}</td>
+            <td class="p-3">${entry.breakMinutes} min</td>
+            <td class="p-3 font-semibold text-indigo-400">${formatMinutes(entry.totalMinutes)}</td>
+            <td class="p-3 text-emerald-400 font-semibold">${formatMoney(entryValue)}</td>
+            <td class="p-3 text-right">
+              <button onclick="deleteEntry(${entry.id})" class="text-red-400 hover:text-red-300 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
 
       const totalHoursDecimal = grandTotalMinutes / 60;
       const grossValue = totalHoursDecimal * rate;
@@ -449,27 +628,35 @@
     }
 
     function openReportModal() {
-      saveSettings();
-      const rate = settings.hourlyRate;
-      const bonus = settings.bonusAmount;
+      saveCurrentClientData();
+      const client = getActiveClient();
+      if (!client) return;
 
-      document.getElementById('modalReportTitle').innerText = settings.reportTitle || 'Relatório de Horas';
-      document.getElementById('modalWorkerName').innerText = 'Trabalhador: ' + (settings.workerName || 'Não especificado');
-      document.getElementById('modalSignatureWorker').innerText = 'Assinatura: ' + (settings.workerName || 'Profissional');
+      const rate = client.hourlyRate;
+      const bonus = client.bonusAmount;
+
+      document.getElementById('modalReportTitle').innerText = client.reportTitle || 'Relatório de Horas';
+      document.getElementById('modalClientName').innerText = 'Cliente / Projeto: ' + client.name;
+      document.getElementById('modalWorkerName').innerText = 'Profissional: ' + (client.workerName || 'Não especificado');
+      document.getElementById('modalSignatureWorker').innerText = 'Assinatura: ' + (client.workerName || 'Profissional');
+      document.getElementById('modalSignatureClient').innerText = 'Contratante: ' + client.name;
       document.getElementById('modalDate').innerText = new Date().toLocaleDateString('pt-BR');
 
       const modalTbody = document.getElementById('modalTableBody');
       modalTbody.innerHTML = '';
       let grandTotalMinutes = 0;
 
-      entries.forEach(entry => {
+      client.entries.forEach(entry => {
         grandTotalMinutes += entry.totalMinutes;
         const hours = (entry.totalMinutes / 60);
         const subtotal = hours * rate;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="py-2 px-3">${formatDate(entry.date)}</td>
+          <td class="py-2 px-3">
+            <div>${formatDate(entry.date)}</div>
+            ${entry.desc ? `<div class="text-[10px] text-slate-500">${entry.desc}</div>` : ''}
+          </td>
           <td class="py-2 px-3">${entry.startTime} - ${entry.endTime}</td>
           <td class="py-2 px-3">${entry.breakMinutes} min</td>
           <td class="py-2 px-3 font-semibold">${formatMinutes(entry.totalMinutes)}</td>
@@ -493,34 +680,6 @@
 
     function closeReportModal() {
       document.getElementById('reportModal').classList.add('hidden');
-    }
-
-    function exportCSV() {
-      saveSettings();
-      let csvContent = "data:text/csv;charset=utf-8,";
-      csvContent += `Relatorio: ${settings.reportTitle}
-`;
-      csvContent += `Trabalhador: ${settings.workerName}
-`;
-      csvContent += `Valor da Hora: R$ ${settings.hourlyRate}
-
-`;
-      csvContent += "Data;Entrada;Saida;Intervalo(min);Horas Totais;Valor(R$)
-";
-
-      entries.forEach(e => {
-        const val = (e.totalMinutes / 60) * settings.hourlyRate;
-        csvContent += `${e.date};${e.startTime};${e.endTime};${e.breakMinutes};${(e.totalMinutes/60).toFixed(2)};${val.toFixed(2)}
-`;
-      });
-
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `relatorio_valor_da_hora.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
 
     function formatMinutes(mins) {
